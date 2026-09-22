@@ -77,18 +77,16 @@ export default function HondCard({
           {dog.country}
         </span>
 
-        {/* "Beschikbaar" is de normale toestand en zegt dus weinig. Op de
-            telefoon tonen we alleen de uitzondering, want daar telt elke
-            vierkante centimeter. */}
-        <span
-          className={`absolute right-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-medium backdrop-blur-md sm:right-4 sm:top-4 sm:px-3.5 sm:py-1.5 sm:text-[13px] ${
-            gereserveerd
-              ? "bg-clay/90 text-white"
-              : "hidden bg-ink/80 text-[#EFDFC8] sm:inline"
-          }`}
-        >
-          {dog.statusLabel}
-        </span>
+        {/* Alleen een label bij de uitzondering. "Beschikbaar" is de normale
+            toestand: op elk kaartje hetzelfde woord lees je na drie kaartjes
+            niet meer, en het maakte het oranje "Gereserveerd" minder zichtbaar.
+            Eerst stond het alleen op de telefoon uit, sinds september 2026 ook
+            op tablet en desktop. */}
+        {gereserveerd && (
+          <span className="absolute right-3 top-3 rounded-full bg-clay/90 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md sm:right-4 sm:top-4 sm:px-3.5 sm:py-1.5 sm:text-[13px]">
+            {dog.statusLabel}
+          </span>
+        )}
 
         {/* Een klein vinkje bij honden die je al open hebt gehad. */}
         {bekeken && (
