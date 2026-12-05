@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { FaTiktok, FaInstagram, FaYoutube, FaClapperboard } from "react-icons/fa6";
 import DeelKnop from "@/components/DeelKnop";
 import Footer from "@/components/Footer";
 import HondGalerij from "@/components/HondGalerij";
@@ -67,16 +68,17 @@ const GROOTTE_LABELS: Record<string, string> = {
 };
 
 /**
- * Onze eigen socials. De badge en de volg-knoppen op de hondpagina wijzen
- * hierheen. Een kanaal met een lege url wordt niet getoond, dus YouTube en
- * Facebook verschijnen vanzelf zodra je hun adres hier invult. Op één plek,
- * dus nooit zoeken waar een link ook alweer stond.
+ * Onze eigen socials. De badge en het volg-blok op de hondpagina wijzen
+ * hierheen. Een kanaal met een lege url wordt niet getoond, dus als er ooit
+ * een kanaal bijkomt (of weggaat) is dit de enige plek die je aanpast.
+ *
+ * De logo's komen uit react-icons en staan bewust in één kleur (de inkt-kleur),
+ * zodat ze rustig blijven en de aandacht niet van de hond wegtrekken.
  */
 const SOCIALS = [
-  { naam: "Instagram", url: "https://www.instagram.com/goudenmandje.nl/" },
-  { naam: "TikTok", url: "https://www.tiktok.com/@gouden.mandje" },
-  { naam: "YouTube", url: "" },
-  { naam: "Facebook", url: "" },
+  { naam: "TikTok", url: "https://www.tiktok.com/@gouden.mandje", Icoon: FaTiktok },
+  { naam: "Instagram", url: "https://www.instagram.com/goudenmandje.nl/", Icoon: FaInstagram },
+  { naam: "YouTube", url: "https://www.youtube.com/@gouden.mandje", Icoon: FaYoutube },
 ];
 
 /**
@@ -161,10 +163,8 @@ export default async function HondPagina({
     .map((regel) => regel.trim())
     .filter(Boolean);
 
-  // Voor het socials-blok: naar wie verwijzen we, en welke kanalen hebben een
-  // adres. Zonder adres tonen we een kanaal niet.
-  const lijdend =
-    hond.gender === "reu" ? "hem" : hond.gender === "teef" ? "haar" : "deze hond";
+  // Alleen kanalen met een adres tonen we. Nu alle drie, maar zo verschijnt een
+  // nieuw kanaal vanzelf zodra je het in SOCIALS invult.
   const socials = SOCIALS.filter((kanaal) => kanaal.url);
 
   return (
@@ -275,25 +275,34 @@ export default async function HondPagina({
 
                 {/* Socials-blok. Alleen zichtbaar als de hond echt op onze
                     socials voorbij is gekomen. Laat iemand die de hond daar zag
-                    hem hier terugvinden en ons volgen. */}
+                    hem hier terugvinden en ons volgen. Logo's in één kleur,
+                    zodat het rustig blijft. */}
                 {hond.onSocials && socials.length > 0 && (
                   <div className="mt-6 rounded-2xl border border-sand bg-cream p-5">
-                    <p className="text-[15px] font-medium text-ink">
-                      {hond.name} kwam voorbij op onze socials
+                    <div className="flex items-center gap-2.5">
+                      <FaClapperboard
+                        aria-hidden="true"
+                        className="shrink-0 text-xl text-clay"
+                      />
+                      <p className="text-[16px] font-medium text-ink [font-family:var(--font-display)]">
+                        Heb je {hond.name} al voorbij zien komen?
+                      </p>
+                    </div>
+                    <p className="mt-2 text-[14px] leading-relaxed text-taupe">
+                      {hond.name} stond in de spotlight op onze socials. Volg ons en ontdek nog
+                      meer honden die op een thuis wachten.
                     </p>
-                    <p className="mt-1 text-[14px] leading-relaxed text-taupe">
-                      Herken je {lijdend}? Volg ons en mis geen enkele hond.
-                    </p>
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      {socials.map((kanaal) => (
+                    <div className="mt-3.5 flex flex-wrap gap-2">
+                      {socials.map(({ naam, url, Icoon }) => (
                         <a
-                          key={kanaal.naam}
-                          href={kanaal.url}
+                          key={naam}
+                          href={url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="rounded-full border border-sand px-4 py-2 text-[13px] font-semibold text-ink transition-colors hover:bg-ink hover:text-white"
+                          className="inline-flex items-center gap-2 rounded-full border border-sand bg-white px-4 py-2 text-[13px] font-semibold text-ink transition-colors hover:bg-ink hover:text-white"
                         >
-                          {kanaal.naam}
+                          <Icoon aria-hidden="true" className="text-[15px]" />
+                          {naam}
                         </a>
                       ))}
                     </div>
