@@ -100,7 +100,7 @@ export default function HondCard({
             >
               ▶
             </span>
-            Op onze socials
+            Ken je mij van TikTok?
           </span>
         )}
 
