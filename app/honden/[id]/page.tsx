@@ -289,8 +289,8 @@ export default async function HondPagina({
                       </p>
                     </div>
                     <p className="mt-2 text-[14px] leading-relaxed text-taupe">
-                      {hond.name} was te zien in een van onze video's. Volg ons en ontdek nog
-                      meer honden die op een thuis wachten.
+                      {hond.name} was te zien in een van onze video&rsquo;s. Volg ons en ontdek
+                      nog meer honden die op een thuis wachten.
                     </p>
                     <div className="mt-3.5 flex flex-wrap gap-2">
                       {socials.map(({ naam, url, Icoon }) => (
