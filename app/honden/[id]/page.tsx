@@ -67,6 +67,19 @@ const GROOTTE_LABELS: Record<string, string> = {
 };
 
 /**
+ * Onze eigen socials. De badge en de volg-knoppen op de hondpagina wijzen
+ * hierheen. Een kanaal met een lege url wordt niet getoond, dus YouTube en
+ * Facebook verschijnen vanzelf zodra je hun adres hier invult. Op één plek,
+ * dus nooit zoeken waar een link ook alweer stond.
+ */
+const SOCIALS = [
+  { naam: "Instagram", url: "https://www.instagram.com/goudenmandje.nl/" },
+  { naam: "TikTok", url: "https://www.tiktok.com/@gouden.mandje" },
+  { naam: "YouTube", url: "" },
+  { naam: "Facebook", url: "" },
+];
+
+/**
  * Herkent een YouTube-adres in de tekst van een stichting.
  *
  * Bewust alleen YouTube. In de verhalen staan op dit moment 253 YouTube-links
@@ -147,6 +160,12 @@ export default async function HondPagina({
     .split(/\n{1,}/)
     .map((regel) => regel.trim())
     .filter(Boolean);
+
+  // Voor het socials-blok: naar wie verwijzen we, en welke kanalen hebben een
+  // adres. Zonder adres tonen we een kanaal niet.
+  const lijdend =
+    hond.gender === "reu" ? "hem" : hond.gender === "teef" ? "haar" : "deze hond";
+  const socials = SOCIALS.filter((kanaal) => kanaal.url);
 
   return (
     <main>
@@ -253,6 +272,33 @@ export default async function HondPagina({
                 </p>
 
                 <DeelKnop naam={hond.name} organisatie={hond.organisation} />
+
+                {/* Socials-blok. Alleen zichtbaar als de hond echt op onze
+                    socials voorbij is gekomen. Laat iemand die de hond daar zag
+                    hem hier terugvinden en ons volgen. */}
+                {hond.onSocials && socials.length > 0 && (
+                  <div className="mt-6 rounded-2xl border border-sand bg-cream p-5">
+                    <p className="text-[15px] font-medium text-ink">
+                      {hond.name} kwam voorbij op onze socials
+                    </p>
+                    <p className="mt-1 text-[14px] leading-relaxed text-taupe">
+                      Herken je {lijdend}? Volg ons en mis geen enkele hond.
+                    </p>
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {socials.map((kanaal) => (
+                        <a
+                          key={kanaal.naam}
+                          href={kanaal.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="rounded-full border border-sand px-4 py-2 text-[13px] font-semibold text-ink transition-colors hover:bg-ink hover:text-white"
+                        >
+                          {kanaal.naam}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </aside>
           </div>

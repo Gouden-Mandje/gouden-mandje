@@ -68,6 +68,19 @@ type TotaalBestand = {
   honden: HondBron[];
 };
 
+/**
+ * socials.json, geschreven door socials.py op de reel-server (105).
+ *
+ * Per hond-id de datum dat hij voor het eerst live ging op de socials. Een hond
+ * staat erin zolang hij binnen de cooldown valt. Het bestand hoeft niet te
+ * bestaan: zonder socials.json zijn er simpelweg geen badges.
+ */
+type SocialsBestand = {
+  bijgewerkt?: string;
+  cooldown_dagen?: number;
+  honden: Record<string, { sinds: string }>;
+};
+
 /** De vorm waarin de componenten de hond gebruiken. */
 export type Hond = {
   id: string;
@@ -112,6 +125,13 @@ export type Hond = {
    * maanden zien, wacht ook echt al maanden.
    */
   waitingMonths: number | null;
+  /**
+   * Of deze hond al op onze socials voorbij is gekomen, binnen de cooldown.
+   * Zet de badge "Gezien op onze socials" aan.
+   */
+  onSocials: boolean;
+  /** De datum dat hij voor het eerst op de socials stond. Leeg zo niet. */
+  onSocialsSince: string;
 };
 
 export type Organisatie = {
@@ -216,6 +236,37 @@ async function haalTotaal(): Promise<TotaalBestand> {
 }
 
 // --------------------------------------------------------------------------
+// Socials
+// --------------------------------------------------------------------------
+let socialsCache: Record<string, { sinds: string }> | null = null;
+
+/**
+ * De honden die op de socials voorbij zijn gekomen, uit socials.json.
+ *
+ * Faalt bewust zacht: bestaat het bestand nog niet of is R2 even niet
+ * bereikbaar, dan zijn er gewoon geen badges en bouwt de site verder. De badge
+ * is een leuke extra, geen reden om een hele build te laten mislukken.
+ */
+async function haalSocials(): Promise<Record<string, { sinds: string }>> {
+  if (socialsCache) return socialsCache;
+
+  const url = `${DATA_BASIS}/socials.json`;
+  try {
+    const antwoord = await fetch(url, { cache: "force-cache" });
+    if (!antwoord.ok) {
+      socialsCache = {};
+      return socialsCache;
+    }
+    const gegevens = (await antwoord.json()) as SocialsBestand;
+    socialsCache =
+      gegevens.honden && typeof gegevens.honden === "object" ? gegevens.honden : {};
+  } catch {
+    socialsCache = {};
+  }
+  return socialsCache;
+}
+
+// --------------------------------------------------------------------------
 // Vertalen
 // --------------------------------------------------------------------------
 const VLAGGEN: Record<string, string> = {
@@ -299,6 +350,9 @@ function naarHond(bron: HondBron): Hond {
     addedAt: bron.eerst_gezien || "",
     updatedAt: bron.laatst_gewijzigd || bron.eerst_gezien || "",
     waitingMonths: wachttijdInMaanden(bron),
+    // Standaard geen badge. getHonden zet dit aan voor honden in socials.json.
+    onSocials: false,
+    onSocialsSince: "",
   };
 }
 
@@ -364,6 +418,7 @@ function dagVanHetJaar(): number {
 
 export async function getHonden(): Promise<Hond[]> {
   const totaal = await haalTotaal();
+  const socials = await haalSocials();
   const dag = dagVanHetJaar();
 
   return totaal.honden
@@ -374,6 +429,15 @@ export async function getHonden(): Promise<Hond[]> {
         Boolean(hond.naam)
     )
     .map(naarHond)
+    .map((hond) => {
+      // De badge erbij zetten voor honden die op de socials voorbijkwamen.
+      const s = socials[hond.id];
+      if (s) {
+        hond.onSocials = true;
+        hond.onSocialsSince = s.sinds || "";
+      }
+      return hond;
+    })
     .sort((a, b) => {
       // Beschikbaar eerst, en honden met een foto boven honden zonder.
       if (a.status !== b.status) return a.status === "beschikbaar" ? -1 : 1;
@@ -402,6 +466,23 @@ export async function getHonden(): Promise<Hond[]> {
 export async function getUitgelichteHonden(aantal = 4): Promise<Hond[]> {
   const honden = await getHonden();
   return honden.filter((hond) => hond.status === "beschikbaar" && hond.image).slice(0, aantal);
+}
+
+/**
+ * De honden die het laatst op onze socials voorbijkwamen, voor de carrousel
+ * "Deze week op onze socials". Nieuwste eerst, en alleen honden met een foto
+ * die nog op de site staan (geadopteerde en verdwenen honden vallen vanzelf af
+ * omdat getHonden ze er al uit filtert).
+ */
+export async function getLaatsteReels(aantal = 10): Promise<Hond[]> {
+  const honden = await getHonden();
+  return honden
+    .filter((hond) => hond.onSocials && hond.image)
+    .sort((a, b) => {
+      if (a.onSocialsSince === b.onSocialsSince) return 0;
+      return a.onSocialsSince > b.onSocialsSince ? -1 : 1;
+    })
+    .slice(0, aantal);
 }
 
 /** Eén hond, voor de detailpagina. Geeft null wanneer de hond niet bestaat. */

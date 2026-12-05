@@ -88,11 +88,28 @@ export default function HondCard({
           </span>
         )}
 
-        {/* Een klein vinkje bij honden die je al open hebt gehad. */}
+        {/* Badge voor honden die op onze socials voorbij zijn gekomen. Zo
+            herkent iemand die de hond op TikTok of Instagram zag hem hier
+            meteen terug. Staat linksonder, los van het land (dat staat
+            linksboven) en het gereserveerd-label (rechtsboven). */}
+        {dog.onSocials && (
+          <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold text-ink backdrop-blur-md sm:bottom-4 sm:left-4 sm:px-3 sm:py-1.5 sm:text-[12px]">
+            <span
+              aria-hidden="true"
+              className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-clay text-[7px] text-white sm:h-4 sm:w-4 sm:text-[8px]"
+            >
+              ▶
+            </span>
+            Op onze socials
+          </span>
+        )}
+
+        {/* Een klein vinkje bij honden die je al open hebt gehad. Staat
+            rechtsonder, zodat het de socials-badge linksonder niet overlapt. */}
         {bekeken && (
           <span
             title="Je hebt deze hond al bekeken"
-            className="absolute bottom-2.5 left-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[12px] text-ink backdrop-blur-md sm:bottom-4 sm:left-4 sm:h-7 sm:w-7 sm:text-[13px]"
+            className="absolute bottom-2.5 right-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-[12px] text-ink backdrop-blur-md sm:bottom-4 sm:right-4 sm:h-7 sm:w-7 sm:text-[13px]"
           >
             <span aria-hidden="true">✓</span>
             <span className="sr-only">Al bekeken</span>
